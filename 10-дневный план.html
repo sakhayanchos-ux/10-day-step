@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>10-дневный трекер · Мои шаги</title>
+  <style>
+    
+
+    body {
+      background: #f5f7fb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px 16px 40px;
+      color: #1e1e2a;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* заголовки и мета */
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #1e1e2a;
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 40px;
+      margin-left: 4px;
+    }
+
+    .subhead {
+      color: #5b5b6b;
+      margin-bottom: 28px;
+      border-left: 4px solid #3b82f6;
+      padding-left: 18px;
+      font-weight: 400;
+      font-size: 1.1rem;
+    }
+
+    /* карточки цитат */
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .quote-card {
+      background: white;
+      border-radius: 20px;
+      padding: 16px 14px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.02), 0 2px 5px rgba(0, 0, 0, 0.03);
+      border: 1px solid #edf0f5;
+      transition: all 0.1s ease;
+    }
+
+    .quote-day {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      color: #3b82f6;
+      margin-bottom: 10px;
+    }
+
+    .quote-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #1e1e2a;
+      quotes: "«" "»" "‹" "›";
+    }
+
+    .quote-text::before {
+      content: "«";
+      font-weight: 400;
+      color: #9aa3b5;
+    }
+
+    .quote-text::after {
+      content: "»";
+      font-weight: 400;
+      color: #9aa3b5;
+    }
+
+    /* таблица — скролл на мобилках */
+    .table-wrapper {
+      background: white;
+      border-radius: 24px;
+      padding: 16px 4px 16px 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+      border: 1px solid #eef2f6;
+      margin-bottom: 36px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tracker-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .tracker-table th {
+      text-align: center;
+      background: #fafbfc;
+      padding: 16px 8px;
+      font-weight: 600;
+      color: #2c3e50;
+      border-bottom: 2px solid #e2e8f0;
+      font-size: 0.85rem;
+    }
+
+    .tracker-table td {
+      padding: 12px 8px;
+      text-align: center;
+      border-bottom: 1px solid #ecf1f7;
+      background: white;
+    }
+
+    .tracker-table tbody tr:hover td {
+      background-color: #fdfdfd;
+    }
+
+    .day-col {
+      font-weight: 700;
+      background-color: #f9fafc;
+      color: #1e293b;
+      width: 50px;
+    }
+
+    .input-cell {
+      padding: 4px 2px;
+    }
+
+    .input-cell input {
+      width: 90px;
+      padding: 8px 6px;
+      border: 1px solid #d9e1ec;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      text-align: center;
+      background: white;
+      transition: border 0.15s;
+      font-family: inherit;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .input-cell input:focus {
+      border-color: #3b82f6;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+
+    .input-cell input::placeholder {
+      color: #b9c3d1;
+      font-size: 0.75rem;
+    }
+
+    /* стилизация чисел */
+    .vp-col input, .income-col input {
+      font-weight: 500;
+    }
+
+    .table-footer-note {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #6f7d91;
+      padding-left: 8px;
+    }
+
+    /* итоговый анализ */
+    .analysis-section {
+      background: white;
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+      border: 1px solid #eef2f6;
+    }
+
+    .analysis-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .analysis-title span {
+      background: #1e1e2a;
+      color: white;
+      font-size: 0.9rem;
+      padding: 3px 12px;
+      border-radius: 40px;
+      margin-left: 16px;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px 32px;
+    }
+
+    .analysis-item {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px dashed #dde3ed;
+      padding-bottom: 12px;
+    }
+
+    .analysis-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .analysis-value {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .analysis-value small {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #62748c;
+      margin-left: 8px;
+    }
+
+    .insight-block {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 2px solid #eef2f6;
+    }
+
+    .insight-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #1e293b;
+    }
+
+    .insight-text {
+      background: #f8fafc;
+      padding: 14px 18px;
+      border-radius: 20px;
+      border-left: 6px solid #3b82f6;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+
+    .footnote {
+      margin-top: 32px;
+      color: #5e6f8d;
+      text-align: right;
+      font-size: 0.9rem;
+    }
+
+    /* печать */
+    @media print {
+      body { background: white; padding: 12px; }
+      .table-wrapper { overflow-x: visible; box-shadow: none; border: 1px solid #ccc; }
+      .tracker-table { min-width: 100%; }
+      input { border: 1px solid #aaa; background: white; box-shadow: none; }
+      .badge, .analysis-title span { background: #eee; color: black; }
+      .quote-card { break-inside: avoid; border: 1px solid #ccc; }
+    }
+
+    /* мобильная адаптация */
+    @media (max-width: 640px) {
+      h1 { font-size: 1.8rem; }
+      .analysis-grid { grid-template-columns: 1fr; gap: 12px; }
+      .analysis-value { font-size: 1.5rem; }
+    }
+
+    .inline-hint {
+      font-size: 0.8rem;
+      color: #5f7d9c;
+      margin-left: 5px;
+    }
+
+    .reset-button {
+      background: none;
+      border: 1px solid #cddae9;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      color: #415a77;
+      cursor: pointer;
+      margin-left: 16px;
+      transition: all 0.15s;
+    }
+    .reset-button:hover {
+      background: #f0f4fe;
+      border-color: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+    <div>
+      <h1>
+        📋 10-ДНЕВНЫЙ ТРЕКЕР «МОИ ШАГИ»
+        <span class="badge"></span>
+      </h1>
+    </div>
+    <button class="reset-button" id="clearStorageBtn" title="Очистить все сохранённые данные в таблице"></button>
+  </div>
+  <div class="subhead"></div>
+
+  <!-- ЦИТАТЫ (10 дней) -->
+  <div class="quotes-grid">
+    <div class="quote-card"><div class="quote-day">День 1</div><div class="quote-text">Мотивация помогает начать. Привычка — продолжать</div></div>
+    <div class="quote-card"><div class="quote-day">День 2</div><div class="quote-text">Единственное, что тебя останавливает — это ты сам</div></div>
+    <div class="quote-card"><div class="quote-day">День 3</div><div class="quote-text">Работай над собой усерднее, чем над работой</div></div>
+    <div class="quote-card"><div class="quote-day">День 4</div><div class="quote-text">Дисциплина — мост между целями и результатом</div></div>
+    <div class="quote-card"><div class="quote-day">День 5</div><div class="quote-text">Поверь, что ты этого достоин</div></div>
+    <div class="quote-card"><div class="quote-day">День 6</div><div class="quote-text">Успех — это не удача, это навыки</div></div>
+    <div class="quote-card"><div class="quote-day">День 7</div><div class="quote-text">Не желай лёгкой жизни — желай стать лучше</div></div>
+    <div class="quote-card"><div class="quote-day">День 8</div><div class="quote-text">Окружай себя теми, кто растёт</div></div>
+    <div class="quote-card"><div class="quote-day">День 9</div><div class="quote-text">Один человек может изменить мир. Начни с себя</div></div>
+    <div class="quote-card"><div class="quote-day">День 10</div><div class="quote-text">Боль дисциплины легче, чем боль сожалений</div></div>
+  </div>
+
+  <!-- ТАБЛИЦА -->
+  <div class="table-wrapper">
+    <table class="tracker-table" id="trackerTable">
+      <thead>
+        <tr>
+          <th>День</th>
+          <th>Приглашения<br>(продукт)</th>
+          <th>Приглашения<br>(бизнес)</th>
+          <th>Встречи<br>(продукт)</th>
+          <th>Встречи<br>(бизнес)</th>
+          <th>Сертификаты</th>
+          <th>Очки (VP)</th>
+          <th>Доход (₽)</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- дни 1..10 будут заполнены через JS -->
+      </tbody>
+    </table>
+    <div class="table-footer-note">
+      ⚡ Все числа сохраняются автоматически в памяти браузера. Можно обновлять страницу.
+    </div>
+  </div>
+
+  <!-- ИТОГОВЫЙ АНАЛИЗ (обновляется динамически) -->
+  <div class="analysis-section">
+    <div class="analysis-title">
+      🧮 ИТОГОВЫЙ АНАЛИЗ <span>после 10 дней</span>
+    </div>
+
+    <div class="analysis-grid" id="analysisGrid">
+      <!-- динамическое наполнение через JS -->
+    </div>
+
+    <div class="insight-block">
+      <div class="insight-label">💡 Главный инсайт этих 10 дней</div>
+      <div class="insight-text" id="insightTextArea" contenteditable="true">
+        Что понял и что изменишь завтра? (нажми, чтобы написать)
+      </div>
+    </div>
+    <div class="footnote">
+      
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- Конфигурация ----------
+    const DAYS = 10;
+    const STORAGE_KEY = 'sahayana_tracker_v1';
+
+    // DOM элементы
+    const tbody = document.getElementById('tableBody');
+    const analysisGrid = document.getElementById('analysisGrid');
+    const insightDiv = document.getElementById('insightTextArea');
+
+    // Хранилище данных по дням (двумерный массив или объект)
+    let tableData = [];
+
+    // Инициализация: загрузка из localStorage или создание пустого массива
+    function loadInitialData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === DAYS) {
+            tableData = parsed;
+            return;
+          }
+        } catch (e) {}
+      }
+      // по умолчанию — пустые строки
+      tableData = Array.from({ length: DAYS }, () => ({
+        invProd: '',    // приглашения продукт
+        invBiz: '',     // приглашения бизнес
+        meetProd: '',   // встречи продукт
+        meetBiz: '',    // встречи бизнес
+        cert: '',       // сертификаты
+        vp: '',         // очки VP
+        income: ''      // доход
+      }));
+    }
+
+    // Сохранить в localStorage
+    function persistData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tableData));
+    }
+
+    // Отрисовка строк таблицы
+    function renderTable() {
+      let html = '';
+      for (let d = 0; d < DAYS; d++) {
+        const day = d + 1;
+        const row = tableData[d];
+        html += `<tr>`;
+        html += `<td class="day-col">${day}</td>`;
+
+        // приглашения (продукт)
+        html += `<td class="input-cell"><input type="number" min="0" step="1" placeholder="0" value="${escapeHtml(row.invProd)}" data-day="${d}" data-field="invProd" class="data-input"></td>`;
+        // приглашения (бизнес)
+        html += `<td class="input-cell"><input type="number" min="0" step="1" placeholder="0" value="${escapeHtml(row.invBiz)}" data-day="${d}" data-field="invBiz" class="data-input"></td>`;
+        // встречи (продукт)
+        html += `<td class="input-cell"><input type="number" min="0" step="1" placeholder="0" value="${escapeHtml(row.meetProd)}" data-day="${d}" data-field="meetProd" class="data-input"></td>`;
+        // встречи (бизнес)
+        html += `<td class="input-cell"><input type="number" min="0" step="1" placeholder="0" value="${escapeHtml(row.meetBiz)}" data-day="${d}" data-field="meetBiz" class="data-input"></td>`;
+        // сертификаты
+        html += `<td class="input-cell"><input type="number" min="0" step="1" placeholder="0" value="${escapeHtml(row.cert)}" data-day="${d}" data-field="cert" class="data-input"></td>`;
+        // VP (очки)
+        html += `<td class="input-cell vp-col"><input type="number" min="0" step="0.01" placeholder="0" value="${escapeHtml(row.vp)}" data-day="${d}" data-field="vp" class="data-input"></td>`;
+        // доход
+        html += `<td class="input-cell income-col"><input type="number" min="0" step="0.01" placeholder="0" value="${escapeHtml(row.income)}" data-day="${d}" data-field="income" class="data-input"></td>`;
+
+        html += `</tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    // маленький хелпер для экранирования
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"]/g, function(c) {
+        if (c === '&') return '&amp;';
+        if (c === '<') return '&lt;';
+        if (c === '>') return '&gt;';
+        if (c === '"') return '&quot;';
+        return c;
+      });
+    }
+
+    // Обработчик изменений в инпутах
+    function handleInputChange(e) {
+      const target = e.target;
+      if (!target.classList.contains('data-input')) return;
+
+      const dayIndex = target.getAttribute('data-day');
+      const field = target.getAttribute('data-field');
+      if (dayIndex === null || field === null) return;
+
+      const idx = parseInt(dayIndex, 10);
+      let rawValue = target.value.trim();
+
+      // если пусто — сохраним как ''
+      if (rawValue === '') {
+        tableData[idx][field] = '';
+      } else {
+        // числовые поля: разрешаем дробные для vp/income, но можно и целые.
+        let num = (field === 'vp' || field === 'income') ? parseFloat(rawValue) : parseInt(rawValue, 10);
+        if (isNaN(num)) num = 0;
+        // для целочисленных полей (приглашения, встречи, сертификаты) делаем целое
+        if (field === 'invProd' || field === 'invBiz' || field === 'meetProd' || field === 'meetBiz' || field === 'cert') {
+          num = Math.floor(Math.abs(num));
+        } else {
+          num = Math.abs(num); // vp и доход только положительные
+        }
+        tableData[idx][field] = num.toString();
+        // обновим отображение, чтобы убрать ведущие нули и т.п.
+        target.value = num;
+      }
+
+      persistData();
+      updateAnalysis(); // пересчёт итогов
+    }
+
+    // вычисление и отображение аналитики
+    function updateAnalysis() {
+      // Сумматоры
+      let sumInvProd = 0, sumInvBiz = 0, sumMeetProd = 0, sumMeetBiz = 0, sumCert = 0, sumVp = 0, sumIncome = 0;
+
+      for (let d = 0; d < DAYS; d++) {
+        const r = tableData[d];
+        sumInvProd += toNumber(r.invProd);
+        sumInvBiz += toNumber(r.invBiz);
+        sumMeetProd += toNumber(r.meetProd);
+        sumMeetBiz += toNumber(r.meetBiz);
+        sumCert += toNumber(r.cert);
+        sumVp += toNumber(r.vp);
+        sumIncome += toNumber(r.income);
+      }
+
+      const totalInvites = sumInvProd + sumInvBiz; // всего приглашений (продукт+бизнес)
+      const totalMeetings = sumMeetProd + sumMeetBiz;
+
+      // Конверсия в доход (% от общего числа приглашений) — если приглашений >0
+      let conversionPercent = 0;
+      if (totalInvites > 0) {
+        conversionPercent = (sumIncome / totalInvites) * 100;
+      }
+
+      // "Самая эффективная активность" — оцениваем эвристически: сравниваем доход на одно приглашение продукт/бизнес? 
+      // упрощённо: какая категория дала больше дохода относительно числа встреч? но оставим простую подсказку.
+      let topActivity = '—';
+      if (sumMeetProd > 0 || sumMeetBiz > 0 || sumCert > 0) {
+        // грубо: где больше очков или встреч? покажем что-то осмысленное
+        const activities = [
+          { name: 'Встречи (продукт)', val: sumMeetProd },
+          { name: 'Встречи (бизнес)', val: sumMeetBiz },
+          { name: 'Сертификаты', val: sumCert },
+          { name: 'Приглашения (продукт)', val: sumInvProd },
+          { name: 'Приглашения (бизнес)', val: sumInvBiz }
+        ];
+        const maxAct = activities.reduce((a,b) => a.val > b.val ? a : b);
+        if (maxAct.val > 0) topActivity = maxAct.name;
+      }
+
+      // Формируем html для аналитики
+      const items = [
+        { label: 'Всего приглашений (продукт)', value: sumInvProd },
+        { label: 'Всего приглашений (бизнес)', value: sumInvBiz },
+        { label: 'Всего встреч (продукт)', value: sumMeetProd },
+        { label: 'Всего встреч (бизнес)', value: sumMeetBiz },
+        { label: 'Всего сертификатов', value: sumCert },
+        { label: 'Сумма очков (VP)', value: sumVp.toFixed(2) },
+        { label: 'Общий доход (₽)', value: sumIncome.toFixed(2) },
+        { label: 'Конверсия в доход (% от приглашений)', value: (totalInvites > 0 ? conversionPercent.toFixed(2) : '0.00') + '%' },
+        { label: 'Самая эффективная активность (по объёму)', value: topActivity }
+      ];
+
+      let gridHtml = '';
+      items.forEach(item => {
+        gridHtml += `<div class="analysis-item"><span class="analysis-label">${item.label}</span><span class="analysis-value">${item.value}</span></div>`;
+      });
+      analysisGrid.innerHTML = gridHtml;
+
+      // Обновляем также поле инсайта из localStorage если нужно, но мы его не перезаписываем.
+      // загрузим сохранённый текст инсайта при инициализации.
+    }
+
+    function toNumber(val) {
+      if (val === '' || val === null || val === undefined) return 0;
+      const num = parseFloat(val);
+      return isNaN(num) ? 0 : num;
+    }
+
+    // загрузка инсайта (отдельно)
+    function loadInsight() {
+      const savedInsight = localStorage.getItem('sahayana_insight');
+      if (savedInsight !== null) {
+        insightDiv.innerText = savedInsight;
+      } else {
+        // текст по умолчанию уже есть
+      }
+    }
+
+    function saveInsight() {
+      localStorage.setItem('sahayana_insight', insightDiv.innerText);
+    }
+
+    // полная перезагрузка интерфейса
+    function refreshAll() {
+      renderTable();
+      updateAnalysis();
+    }
+
+    // очистка всех данных
+    function clearAllData() {
+      if (confirm('Сбросить все введённые данные? Это очистит таблицу и итоги.')) {
+        tableData = Array.from({ length: DAYS }, () => ({
+          invProd: '', invBiz: '', meetProd: '', meetBiz: '', cert: '', vp: '', income: ''
+        }));
+        persistData();
+        insightDiv.innerText = 'Что понял и что изменишь завтра? (нажми, чтобы написать)';
+        localStorage.removeItem('sahayana_insight');
+        refreshAll();
+      }
+    }
+
+    // Инициализация событий
+    function bindEvents() {
+      tbody.addEventListener('input', handleInputChange);
+      insightDiv.addEventListener('input', saveInsight);
+      document.getElementById('clearStorageBtn').addEventListener('click', clearAllData);
+    }
+
+    // старт
+    function init() {
+      loadInitialData();
+      refreshAll();
+      loadInsight();
+      bindEvents();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
